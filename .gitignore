@@ -1,0 +1,21 @@
+# Build outputs
+build/
+*.o
+*.d
+hw4
+
+# Debug
+*.dSYM/
+core
+core.*
+vgcore.*
+
+# Submission
+*.zip
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
