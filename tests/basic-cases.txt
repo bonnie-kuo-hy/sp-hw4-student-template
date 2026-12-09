@@ -1,0 +1,6 @@
+g1/g1_01_minimal
+g1/g1_02_shared_soup
+g1/g1_03_multi_worker
+g2/g2_01_multiple_orders
+g2/g2_02_repeated_batches
+g2/g2_03_empty_sync
