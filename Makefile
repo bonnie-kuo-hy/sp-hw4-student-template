@@ -2,7 +2,9 @@
 #
 #   make             build ./hw4 from your tpool.c / tpool.h
 #   make test-basic  build, then run six basic output checks
-#   make test        temporarily runs the same limited basic checks
+#   make test        run the complete scored public self-test
+#   make test CASE=ID run one public case without a full-suite score
+#   make list-tests list scored public cases
 #   make submission  pack <student_id>.zip for NTU COOL
 #   make clean       remove build outputs
 #
@@ -29,7 +31,7 @@ TEST_DIR     := tests/public
 TEST_TIMEOUT ?= 5
 TEST_REPEAT  ?= 3
 
-.PHONY: all test test-basic submission clean
+.PHONY: all test test-basic list-tests submission clean
 .DEFAULT_GOAL := all
 
 all: $(BIN)
@@ -53,8 +55,11 @@ $(BUILD)/main.o: main.c boundary.h tpool.h kitchen.h | $(BUILD)
 $(BUILD):
 	@mkdir -p $@
 
-test: test-basic
-	@echo "make test currently covers basic output only; the complete public self-test will follow."
+test:
+	@PYTHONDONTWRITEBYTECODE=1 python3 -m judge.runner.public --candidate . --artifacts build/public-runs $(if $(strip $(CASE)),--case '$(CASE)',) $(if $(filter 1,$(TRACE)),--trace,)
+
+list-tests:
+	@PYTHONDONTWRITEBYTECODE=1 python3 -m judge.runner.public --list
 
 test-basic: $(BIN)
 	@sh tests/run_public.sh ./$(BIN) $(TEST_DIR) $(TEST_TIMEOUT) $(TEST_REPEAT)

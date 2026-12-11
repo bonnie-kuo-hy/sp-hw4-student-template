@@ -1,0 +1,9 @@
+init A 4
+observe A
+order A 90 2 4
+sync A
+observe A
+order A 10 2 8
+sync A
+destroy A
+observe A

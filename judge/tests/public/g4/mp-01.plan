@@ -1,0 +1,14 @@
+init A 2
+init B 3
+order A 90 7 4
+order B 80 7 3
+order A 30 2 2
+order B 10 3 1
+sync A
+order A 20 7 3
+sync B
+sync A
+destroy A
+order B 5 7 5
+sync B
+destroy B

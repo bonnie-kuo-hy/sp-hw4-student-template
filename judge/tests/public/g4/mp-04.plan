@@ -1,0 +1,11 @@
+init A 1
+init B 1
+arm A 100 soup
+order A 100 2 4
+await A 100
+order B 20 2 3
+sync B
+release A 100
+sync A
+destroy A
+destroy B

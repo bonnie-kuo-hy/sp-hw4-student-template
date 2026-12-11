@@ -1,0 +1,443 @@
+schema = 2
+policy = "IR-D-v1.3"
+mode = "public"
+
+[[cases]]
+id = "g1_01_minimal"
+family = "G1-01"
+group = "G1"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "standard"
+target_checks = ["R1", "R2", "R3", "R4", "R5", "R9", "R11", "C3", "C8"]
+required_evidence = ["canonical_stdout", "final_summary"]
+repetitions = 3
+trace = true
+workers = 1
+batches = [[[0, 0, 1]]]
+input = "judge/tests/public/g1/g1_01_minimal.in"
+expected = "judge/tests/public/g1/g1_01_minimal.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "g1_02_shared_soup"
+family = "G1-02"
+group = "G1"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "standard"
+target_checks = ["R1", "R2", "R3", "R4", "R5", "R9", "R11", "C3", "C8"]
+required_evidence = ["canonical_stdout", "final_summary"]
+repetitions = 3
+trace = true
+workers = 1
+batches = [[[10, 2, 4]]]
+input = "judge/tests/public/g1/g1_02_shared_soup.in"
+expected = "judge/tests/public/g1/g1_02_shared_soup.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "g1_03_multi_worker"
+family = "G1-03"
+group = "G1"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "standard"
+target_checks = ["R1", "R2", "R3", "R4", "R5", "R9", "R11", "C3", "C8"]
+required_evidence = ["canonical_stdout", "final_summary"]
+repetitions = 10
+trace = true
+workers = 4
+batches = [[[20, 5, 8]]]
+input = "judge/tests/public/g1/g1_03_multi_worker.in"
+expected = "judge/tests/public/g1/g1_03_multi_worker.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "g2_01_multiple_orders"
+family = "G2-01"
+group = "G2"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "standard"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary"]
+repetitions = 5
+trace = true
+workers = 4
+batches = [
+  [[1045, 0, 1], [1042, 1, 2], [1039, 2, 3], [1036, 3, 4], [1033, 0, 1], [1030, 1, 2], [1027, 2, 3], [1024, 3, 4], [1021, 0, 1], [1018, 1, 2], [1015, 2, 3], [1012, 3, 4], [1009, 0, 1], [1006, 1, 2], [1003, 2, 3], [1000, 3, 4]],
+]
+input = "judge/tests/public/g2/g2_01_multiple_orders.in"
+expected = "judge/tests/public/g2/g2_01_multiple_orders.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "g2_02_repeated_batches"
+family = "G2-02"
+group = "G2"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "standard"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary"]
+repetitions = 5
+trace = true
+workers = 4
+batches = [
+  [[90, 1, 2], [20, 2, 1]],
+  [[70, 1, 4]],
+  [],
+  [[40, 3, 3], [10, 2, 2]],
+]
+input = "judge/tests/public/g2/g2_02_repeated_batches.in"
+expected = "judge/tests/public/g2/g2_02_repeated_batches.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "g2_03_empty_sync"
+family = "G2-03"
+group = "G2"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "standard"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary"]
+repetitions = 3
+trace = true
+workers = 2
+batches = [
+  [],
+  [[0, 0, 2]],
+  [],
+  [],
+]
+input = "judge/tests/public/g2/g2_03_empty_sync.in"
+expected = "judge/tests/public/g2/g2_03_empty_sync.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "g2_04_immediate_free"
+family = "G2-04"
+group = "G2"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "standard"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary"]
+repetitions = 5
+trace = true
+workers = 4
+batches = [
+  [[1069, 0, 1], [1066, 1, 2], [1063, 2, 3]],
+  [[1060, 3, 4], [1057, 0, 1], [1054, 1, 2]],
+  [[1051, 2, 3], [1048, 3, 4], [1045, 0, 1]],
+  [[1042, 1, 2], [1039, 2, 3], [1036, 3, 4]],
+  [[1033, 0, 1], [1030, 1, 2], [1027, 2, 3]],
+  [[1024, 3, 4], [1021, 0, 1], [1018, 1, 2]],
+  [[1015, 2, 3], [1012, 3, 4], [1009, 0, 1]],
+  [[1006, 1, 2], [1003, 2, 3], [1000, 3, 4]],
+]
+input = "judge/tests/public/g2/g2_04_immediate_free.in"
+expected = "judge/tests/public/g2/g2_04_immediate_free.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "g2_05_controlled_sync"
+family = "G2-05"
+group = "G2"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "controlled"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "ingredient_gate_observation"]
+repetitions = 5
+trace = true
+workers = 1
+batches = [
+  [[100, 1, 4]],
+]
+input = "judge/tests/public/g2/g2_05_controlled_sync.in"
+expected = "judge/tests/public/g2/g2_05_controlled_sync.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+control = { scenario = "sync_while_ingredient_blocked", setup_ms = 1000, initial_ms = 1000, submission_ms = 1000, sync_ms = 100 }
+
+[[cases]]
+id = "g2_06_controlled_submission"
+family = "G2-06"
+group = "G2"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "controlled"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R8", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "ingredient_gate_observation"]
+repetitions = 5
+trace = true
+workers = 1
+batches = [
+  [[100, 1, 1], [1021, 0, 1], [1018, 1, 2], [1015, 2, 3], [1012, 3, 4], [1009, 0, 1], [1006, 1, 2], [1003, 2, 3], [1000, 3, 4]],
+]
+input = "judge/tests/public/g2/g2_06_controlled_submission.in"
+expected = "judge/tests/public/g2/g2_06_controlled_submission.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+control = { scenario = "submit_while_worker_blocked", setup_ms = 1000, initial_ms = 1000, submission_ms = 1000, sync_ms = 100 }
+
+[[cases]]
+id = "g3_01"
+family = "G3-01"
+group = "G3"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "controlled"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R7", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "ingredient_delay_config", "same_pool_progress_observation"]
+repetitions = 5
+trace = true
+workers = 2
+batches = [
+  [[100, 1, 4]],
+]
+seeds = [0, 0, 0, 0, 0]
+input = "judge/tests/public/g3/g3_01.in"
+expected = "judge/tests/public/g3/g3_01.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+delay = { profile = "D0" }
+control = { scenario = "soup_progress", bowl = -1, setup_ms = 1000, accept_ms = 1000, progress_ms = 1000, drain_ms = 1000 }
+
+[[cases]]
+id = "g3_02"
+family = "G3-02"
+group = "G3"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "controlled"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R7", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "ingredient_delay_config", "same_pool_progress_observation"]
+repetitions = 10
+trace = true
+workers = 2
+batches = [
+  [[100, 2, 4], [20, 2, 3]],
+]
+seeds = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+input = "judge/tests/public/g3/g3_02.in"
+expected = "judge/tests/public/g3/g3_02.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+delay = { profile = "D0" }
+control = { scenario = "soup_progress_with_b", bowl = -1, setup_ms = 1000, accept_ms = 1000, progress_ms = 1000, drain_ms = 1000 }
+
+[[cases]]
+id = "g3_03"
+family = "G3-03"
+group = "G3"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "controlled"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R7", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "ingredient_delay_config", "same_pool_progress_observation"]
+repetitions = 5
+trace = true
+workers = 2
+batches = [
+  [[300, 3, 4]],
+]
+seeds = [0, 0, 0, 0, 0]
+input = "judge/tests/public/g3/g3_03.in"
+expected = "judge/tests/public/g3/g3_03.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+delay = { profile = "D0" }
+control = { scenario = "noodle_progress", bowl = 1, setup_ms = 1000, accept_ms = 1000, progress_ms = 1000, drain_ms = 1000 }
+
+[[cases]]
+id = "g3_05"
+family = "G3-05"
+group = "G3"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "standard"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "ingredient_delay_config"]
+repetitions = 10
+trace = true
+workers = 4
+batches = [
+  [[400, 1, 8], [12, 4, 4]],
+]
+seeds = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+input = "judge/tests/public/g3/g3_05.in"
+expected = "judge/tests/public/g3/g3_05.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+delay = { profile = "D1" }
+
+[[cases]]
+id = "g3_06"
+family = "G3-06"
+group = "G3"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "standard"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "ingredient_delay_config"]
+repetitions = 20
+trace = true
+workers = 4
+batches = [
+  [[80, 2, 4], [5, 2, 4], [60, 1, 4], [17, 3, 4]],
+]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+input = "judge/tests/public/g3/g3_06.in"
+expected = "judge/tests/public/g3/g3_06.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+delay = { profile = "D3" }
+
+[[cases]]
+id = "g3_07"
+family = "G3-07"
+group = "G3"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "standard"
+target_checks = ["C3", "C8", "R1", "R11", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "ingredient_delay_config"]
+repetitions = 5
+trace = true
+workers = 2
+batches = [
+  [[90, 7, 1], [10, 7, 3], [50, 7, 5]],
+]
+seeds = [0, 0, 0, 0, 0]
+input = "judge/tests/public/g3/g3_07.in"
+expected = "judge/tests/public/g3/g3_07.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+delay = { profile = "D0" }
+
+[[cases]]
+id = "G4-01"
+family = "G4-01"
+group = "G4"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "multi"
+target_checks = ["C1", "C3", "C8", "R1", "R11", "R12", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "thread_lifecycle_observation"]
+repetitions = 5
+trace = true
+input = "judge/tests/public/g4/g4-01.plan"
+input_sha256 = "4ae5a1e3167cbbd1c08cda942fde4552d216a64cf58882370f64f47179c845e4"
+expected = "judge/tests/public/g4/g4-01.expected"
+expected_sha256 = "8fb7f32cbb632dec48691eec4143e46ac81413bbbaad253e85306da032df1493"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "G4-02"
+family = "G4-02"
+group = "G4"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "multi"
+target_checks = ["C1", "C3", "C4", "C8", "R1", "R11", "R12", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "thread_lifecycle_observation", "idle_observation"]
+repetitions = 5
+trace = false
+input = "judge/tests/public/g4/g4-02.plan"
+input_sha256 = "1d252f0789ce18aa1988659f30c841221d0e06be0ebd1460ac21384716091e1d"
+expected = "judge/tests/public/g4/g4-02.expected"
+expected_sha256 = "84b703e940fda43603e5a7a6c7c4cdfbe6047847cce7038deee83e3ceed2b4f9"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "MP-01"
+family = "MP-01"
+group = "G4"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "multi"
+target_checks = ["C1", "C3", "C8", "R1", "R11", "R12", "R2", "R3", "R4", "R5", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "thread_lifecycle_observation"]
+repetitions = 5
+trace = true
+input = "judge/tests/public/g4/mp-01.plan"
+input_sha256 = "69e29652029e2c8ecbb9a8c3f7096657785cb52ba25b6314175510dc9c33142c"
+expected = "judge/tests/public/g4/mp-01.expected"
+expected_sha256 = "a2043e3320801f538cc17858dec199f1032fcbbfa32829dff0a17824038a9aa8"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "MP-04"
+family = "MP-04"
+group = "G4"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "multi"
+target_checks = ["C1", "C3", "C8", "R1", "R11", "R12", "R2", "R3", "R4", "R5", "R7", "R8", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "thread_lifecycle_observation", "multi_pool_observation"]
+repetitions = 10
+trace = true
+input = "judge/tests/public/g4/mp-04.plan"
+input_sha256 = "d6457703f6d71635407df19b9908393befb9e375070e5d09b802c6b64d84616e"
+expected = "judge/tests/public/g4/mp-04.expected"
+expected_sha256 = "19d357d9dc354cbddd2069e61eb13102e6c05f02eb7e3b9cf08ef4267df7285a"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+
+[[cases]]
+id = "G4-08a"
+family = "G4-08a"
+group = "G4"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "controlled"
+target_checks = ["C1", "C3", "C8", "R1", "R11", "R12", "R2", "R3", "R4", "R5", "R8", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "ingredient_gate_observation", "thread_lifecycle_observation"]
+repetitions = 5
+trace = true
+workers = 1
+batches = [
+  [[100, 1, 1], [1021, 0, 1], [1018, 1, 2], [1015, 2, 3], [1012, 3, 4], [1009, 0, 1], [1006, 1, 2], [1003, 2, 3], [1000, 3, 4]],
+]
+input = "judge/tests/public/g2/g2_06_controlled_submission.in"
+expected = "judge/tests/public/g2/g2_06_controlled_submission.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+control = { scenario = "submit_while_worker_blocked", setup_ms = 1000, initial_ms = 1000, submission_ms = 1000, sync_ms = 100 }
+
+[[cases]]
+id = "G4-09a"
+family = "G4-09a"
+group = "G4"
+visibility = "public"
+scored = true
+profile = "instrumented"
+driver = "controlled"
+target_checks = ["C1", "C3", "C8", "R1", "R11", "R12", "R2", "R3", "R4", "R5", "R7", "R8", "R9"]
+required_evidence = ["canonical_stdout", "final_summary", "ingredient_delay_config", "same_pool_progress_observation", "thread_lifecycle_observation"]
+repetitions = 10
+trace = true
+workers = 2
+batches = [
+  [[100, 2, 4], [20, 2, 3]],
+]
+seeds = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+input = "judge/tests/public/g3/g3_02.in"
+expected = "judge/tests/public/g3/g3_02.expected"
+limits = { watchdog_ms = 5000, wall_ms = 5000, cpu_soft_ms = 5000, cpu_hard_ms = 10000, rss_soft_bytes = 67108864, rss_hard_bytes = 134217728 }
+delay = { profile = "D0" }
+control = { scenario = "soup_progress_with_b", bowl = -1, setup_ms = 1000, accept_ms = 1000, progress_ms = 1000, drain_ms = 1000 }

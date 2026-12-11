@@ -1,0 +1,8 @@
+init A 2
+idle 100 250
+order A 80 1 2
+sync A
+idle 100 250
+order A 20 1 3
+sync A
+destroy A
