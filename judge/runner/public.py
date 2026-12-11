@@ -193,6 +193,124 @@ def execute(plan, policy, candidate, parent, selected=None, *, check_environment
             "trace_diagnostic": trace_record}
 
 
+# Student-facing hints for unresolved (pending) runs. They only describe what the
+# Judge observed; they never change a factor, a retry or the pending policy.
+OBSERVATION_HINTS = {
+    "R7": ("while one ingredient call was kept blocked, the remaining independent jobs or orders "
+           "were not observed to finish within the observation window",
+           "R7 (for example, a lock held across a kitchen function, or a worker that waits inside a "
+           "job for the soup, see C5)"),
+    "R8": ("while the worker(s) were kept busy, tpool_order() was not observed to return within "
+           "the observation window", "R8"),
+    "R10": ("tpool_synchronize() was not observed to return within the observation window",
+            "R10 (for example, a deadlock or a missed wakeup)"),
+    "R12": ("tpool_destroy() was not observed to finish, or the pool's thread lifecycle could not be "
+            "verified, within the observation window", "R12"),
+}
+PREREQUISITE_TEXT = {
+    "b_acceptance_missing": "the second order was not accepted before the observation could start",
+    "target_not_blocked": "the kitchen function the Judge wanted to block was never reached",
+    "operation_entry_missing": "the operation to observe was not entered in time",
+}
+SCENARIO_CHECKS = {"submit_while_worker_blocked": "R8"}
+PROGRESS_CHECKS = {"independent_work_pending": "R7"}
+
+
+def classify_pending(attempt):
+    """Return (category, detail) for one unresolved ordinary attempt."""
+    reasons = set(attempt.get("reasons") or ())
+    if attempt.get("kind") == "INFRA_ERROR" or "INFRA_ERROR" in reasons:
+        return "infra", None
+    status = attempt.get("scenario_status")
+    if status == "missing":
+        return "evidence", "the Judge's control observation was incomplete"
+    if status == "prerequisite_incomplete":
+        decision = (attempt.get("progress") or {}).get("decision") or {}
+        result = (attempt.get("multi") or {}).get("result") or {}
+        reason = decision.get("reason") or result.get("reason")
+        return "prerequisite", reason
+    if status == "deadline_missed":
+        decision = (attempt.get("progress") or {}).get("decision") or {}
+        result = (attempt.get("multi") or {}).get("result") or {}
+        check = (result.get("check") or PROGRESS_CHECKS.get(decision.get("reason")) or
+                 SCENARIO_CHECKS.get(attempt.get("scenario")))
+        if check in OBSERVATION_HINTS:
+            return "observation", check
+        return "evidence", "an expected observation was missed, but the Judge cannot attribute it"
+    return "evidence", None
+
+
+def pending_hint(case_id, repetitions):
+    """Student-facing hint for unresolved runs; never changes the score."""
+    attempts = [a for rep in repetitions if rep["factor"] is None for a in rep["ordinary_attempts"]]
+    if not attempts:
+        return None
+    found = [classify_pending(a) for a in attempts]
+    lines = [f"  HINT: {case_id} is inconclusive (pending), so it is not scored yet. This is not a verdict."]
+    checks = sorted({detail for kind, detail in found if kind == "observation"})
+    for check in checks:
+        what, related = OBSERVATION_HINTS[check]
+        lines.append(f"    - What the Judge saw: {what}.")
+        lines.append(f"      This does not prove a violation, but it may be related to {related}.")
+    prerequisites = sorted({PREREQUISITE_TEXT.get(detail, detail or "unspecified")
+                            for kind, detail in found if kind == "prerequisite"})
+    if prerequisites:
+        lines.append("    - The Judge could not set up its observation (" + ", ".join(prerequisites) +
+                     "), so no requirement can be named.")
+    if any(kind == "evidence" for kind, _ in found) and not checks:
+        lines.append("    - The Judge did not collect enough evidence to tell what happened.")
+    if any(kind == "infra" for kind, _ in found):
+        lines.append("    - At least one run hit a Judge or environment problem (INFRA_ERROR), which is "
+                     "usually not caused by your code; rerunning, ideally on a less busy machine, may resolve it.")
+    lines.append(f"    Inspect it with: make test CASE={case_id} TRACE=1")
+    return "\n".join(lines)
+
+
+def infrastructure_lines(result):
+    """Global hint when the Judge itself could not run, so there may be no case records."""
+    env = result.get("environment") or {}
+    lines = []
+    if env and not env.get("ordinary_available", True):
+        missing = [name for name, value in (env.get("required") or {}).items() if not value]
+        lines.append("INFRA: the required Judge environment is unavailable"
+                     + (f" (missing or unsupported: {', '.join(missing)})" if missing else "") + ".")
+    elif result.get("build") == "INFRA_ERROR":
+        lines.append("INFRA: the required Judge build could not be completed because of a Judge or "
+                     "environment problem, not a compile error in your code.")
+    if lines:
+        lines.append("No test was scored, so the result is pending. This is not a verdict on your submission.")
+        lines.append("Check the README requirements (gcc, make, objcopy, Python 3.11+), then rerun `make test`; "
+                     "if it persists, ask the TAs with the detailed records below.")
+    return lines
+
+
+def build_failure_lines(parent, result, tail=15):
+    """Explain a candidate build failure and point to its log."""
+    log = parent / "workspace" / "build-logs" / "stderr"
+    lines = ["BUILD FAILED: Your submission failed the required Judge build or exceeded the build time limit, "
+             "so every test scores 0."]
+    stage = None
+    try:
+        stage = json.loads((parent / "workspace" / "build-logs" / "build.json").read_text()).get("stage")
+    except (OSError, ValueError):
+        pass
+    if stage:
+        lines.append(f"Failed build stage: {stage}")
+    try:
+        text = log.read_text(errors="replace").splitlines()
+    except OSError:
+        text = []
+    errors = [line for line in text if "error" in line.lower()]
+    shown = (errors or text)[-tail:]
+    if shown:
+        lines.append("Compiler output (last lines):")
+        lines.extend("  " + line for line in shown)
+    lines.append(f"Full build log: {log}")
+    lines.append("Note: `make` uses the template build, not the Judge's instrumented build, "
+                 "so it may not reproduce every Judge build error.")
+    return lines
+
+
 def main(argv=None):
     cli = argparse.ArgumentParser(description="Scored public self-test; memory reports are diagnostic only")
     cli.add_argument("--manifest", type=Path, default=MANIFEST)
@@ -222,6 +340,11 @@ def main(argv=None):
         write_json(parent / "result.json", result)
     except (OSError, ValueError) as error:
         cli.error(str(error))
+    if result.get("build") == "BUILD_ERROR":
+        for line in build_failure_lines(parent, result):
+            print(line)
+    for line in infrastructure_lines(result):
+        print(line)
     for row in result["cases"]:
         print(f"{row['group']} {row['case']}: " +
               ("pending" if row["factor"] is None else f"factor {row['factor']}"))
@@ -243,6 +366,10 @@ def main(argv=None):
                 if kinds:
                     label = "sanitizer found a memory defect" if finding == "FINDINGS" else "partial sanitizer report observed"
                     print(f"  WARNING: {label}: {', '.join(kinds)}; correct it even if the public score is full.")
+        if row["factor"] is None:
+            hint = pending_hint(row["case"], row["repetitions"])
+            if hint:
+                print(hint)
     if args.case_id:
         traced = result.get("trace_diagnostic")
         if traced:
@@ -255,6 +382,8 @@ def main(argv=None):
             print(f"{group} public self-test points: " + ("pending" if credit is None else str(credit)))
         if result["total"] is None:
             print("Public self-test score: pending (ordinary evidence unresolved).")
+            if any(row["factor"] is None for row in result["cases"]):
+                print("Pending: result inconclusive, see the HINT lines above.")
             exit_code = 2
         else:
             print(f"Public self-test score: {result['total']}/100")
